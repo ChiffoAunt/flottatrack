@@ -1,0 +1,96 @@
+<!-- index.html completo per Vercel/Netlify -->
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlottaTrack - Gestione Flotte GPS per PMI</title>
+    <script src='https://api.mapbox.com/mapbox-gl-js/v3.0.0/mapbox-gl.js'></script>
+    <link href='https://api.mapbox.com/mapbox-gl-js/v3.0.0/mapbox-gl.css' rel='stylesheet' />
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+        .hero { background: linear-gradient(135deg, #007bff 0%, #0056b3 100%); color:white; text-align:center; padding: 80px 20px; }
+        .hero h1 { font-size: 3em; margin-bottom: 20px; }
+        .features { max-width:1200px; margin:0 auto; padding: 60px 20px; }
+        .feature-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(300px,1fr)); gap:30px; margin-top:40px; }
+        .feature { text-align:center; padding:30px; border-radius:12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        #map { height: 500px; width:100%; margin:40px auto; max-width:1200px; border-radius:12px; }
+        .cta { background:#28a745; color:white; padding:15px 30px; border:none; border-radius:8px; font-size:18px; cursor:pointer; margin:20px; }
+        .demo-vehicle { background:#ff6b35; animation: pulse 2s infinite; border-radius:50%; width:20px; height:20px; margin:10px auto; }
+        @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(255,107,53,0.7); } 70% { box-shadow:0 0 0 20px rgba(255,107,53,0); } 100% { box-shadow:0 0 0 0 rgba(255,107,53,0); } }
+        @media (max-width:768px) { .hero h1 { font-size:2em; } }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <h1>🚛 FlottaTrack</h1>
+        <p style="font-size:1.3em; max-width:600px; margin:0 auto 30px;">
+            Tracciamento GPS real-time e report km automatici.<br>
+            <strong>Addio calcoli manuali su Google Maps!</strong>
+        </p>
+        <button class="cta" onclick="startDemo()">Prova Demo Gratuita</button>
+    </div>
+
+    <div class="features">
+        <h2 style="text-align:center; font-size:2.5em; margin-bottom:20px;">Tutto quello che serve alla tua flotta</h2>
+        <div class="feature-grid">
+            <div class="feature">
+                <div class="demo-vehicle"></div>
+                <h3>Live Tracking</h3>
+                <p>Vedi i tuoi furgoni in tempo reale sulla mappa</p>
+            </div>
+            <div class="feature">
+                <h3>📏 Km Automatici</h3>
+                <p>A fine turno: tracciato esatto + km percorsi reali</p>
+            </div>
+            <div class="feature">
+                <h3>⚡ Setup 5 Minuti</h3>
+                <p>App smartphone → collegato subito. Niente hardware</p>
+            </div>
+        </div>
+        <div id="map" style="display:none;"></div>
+    </div>
+
+    <script>
+    mapboxgl.accessToken = 'pk.eyJ1Ijoi...'; // Sostituisci con tua key gratuita Mapbox
+    let map, demoRoute = [[9.1895,45.4642],[9.1950,45.4600],[9.2000,45.4550],[9.2100,45.4500]];
+    
+    function startDemo() {
+        document.querySelector('.hero button').innerText = 'Demo Attiva!';
+        document.getElementById('map').style.display = 'block';
+        
+        map = new mapboxgl.Map({
+            container: 'map',
+            style: 'mapbox://styles/mapbox/streets-v12',
+            center: [9.195, 45.458],
+            zoom: 12
+        });
+        
+        map.on('load', () => {
+            // Veicolo live
+            map.addSource('vehicle', { type:'geojson', data:{ type:'Feature', geometry:{ type:'Point', coordinates:demoRoute[0] } } });
+            map.addLayer({ id:'vehicle', type:'circle', source:'vehicle', paint:{ 'circle-radius':12, 'circle-color':'#ff6b35' } });
+            
+            // Simula percorso
+            let i=0;
+            const animate = () => {
+                if(i < demoRoute.length) {
+                    map.getSource('vehicle').setData({ type:'Feature', geometry:{ type:'Point', coordinates:demoRoute[i] } });
+                    i++;
+                    setTimeout(animate, 1500);
+                } else {
+                    showReport();
+                }
+            };
+            setTimeout(animate, 1000);
+        });
+    }
+    
+    function showReport() {
+        const km = (demoRoute.length * 2.5).toFixed(1);
+        alert(`✅ REPORT TURNO COMPLETATO\n\n📍 Percorso: ${demoRoute.length-1} tappe\n📏 Chilometri percorsi: ${km} km\n🗺️ Tracciato salvato automaticamente\n\nPronto per la prossima consegna!`);
+    }
+    </script>
+</body>
+</html>
